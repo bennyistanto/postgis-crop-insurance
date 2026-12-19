@@ -9,7 +9,8 @@ other files there that git would publish are deleted. Files git ignores (_nav.ym
 deleted, and .git is never touched. Nothing is committed.
 
 Not exported: i18n/ (the source of the id/ chapters), the authoring tools, the data scripts no chapter names, temp/,
-.claude/, CLAUDE.md, HANDOFF.md.
+.claude/, CLAUDE.md, HANDOFF.md, and the note between <!-- working-repo --> and <!-- /working-repo --> at the top of the
+READMEs, which only this repository shows.
 
 Before exporting, run `git pull` in the clone. A correction made on GitHub must first be carried over here (for an id/
 chapter: into i18n/id/chNN.yml, then tools/i18n.py build), or this script overwrites it.
@@ -25,6 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLONE = ROOT.parent / "postgis-crop-insurance-osgeoid"
+WORKING_NOTE = re.compile(rb"<!-- working-repo -->.*?<!-- /working-repo -->\r?\n(?:\r?\n)?", re.S)
 
 FILES = [".gitignore", "CITATION.cff", "CONTRIBUTING.id.md", "CONTRIBUTING.md", "LICENSE", "LICENSE-CONTENT.md",
          "README.id.md", "README.md", "_quarto.yml", "config.yml", "environment.yml", "index.qmd", "ledger.md",
@@ -56,6 +58,12 @@ def remove(path: Path, required: bool = True) -> bool:
     return False
 
 
+def public_bytes(f: str) -> bytes:
+    """The file as the public repository gets it: the READMEs without the working-repository note."""
+    data = (ROOT / f).read_bytes()
+    return WORKING_NOTE.sub(b"", data) if f in ("README.md", "README.id.md") else data
+
+
 def public_files() -> set[str]:
     named = set(FILES) | {f"tools/{f}" for f in TOOLS} | {f"scripts/{f}" for f in SCRIPTS}
     visible = git_visible(ROOT)
@@ -84,7 +92,7 @@ def main() -> None:
 
     files, there = public_files(), git_visible(target)
     new = sorted(files - there)
-    changed = sorted(f for f in files & there if (ROOT / f).read_bytes() != (target / f).read_bytes())
+    changed = sorted(f for f in files & there if public_bytes(f) != (target / f).read_bytes())
     gone = sorted(there - files)
     for label, names in (("new", new), ("changed", changed), ("deleted", gone)):
         for f in names:
@@ -92,7 +100,7 @@ def main() -> None:
     if not args.dry_run:
         for f in new + changed:
             (target / f).parent.mkdir(parents=True, exist_ok=True)
-            (target / f).write_bytes((ROOT / f).read_bytes())
+            (target / f).write_bytes(public_bytes(f))
         for f in gone:
             remove(target / f)
         folders = {p for f in gone for p in (target / f).parents if p != target and p.is_relative_to(target)}
@@ -100,7 +108,7 @@ def main() -> None:
             if folder.is_dir() and not any(folder.iterdir()) and not remove(folder, required=False):
                 print(f"note: OneDrive holds the empty folder {folder}; git ignores it, delete it later")
         assert git_visible(target) == files
-        assert all((ROOT / f).read_bytes() == (target / f).read_bytes() for f in files)
+        assert all(public_bytes(f) == (target / f).read_bytes() for f in files)
     print(f"{'would be' if args.dry_run else 'now'} {len(files)} files in {target}: {len(new)} new, {len(changed)} changed, "
           f"{len(gone)} deleted")
 

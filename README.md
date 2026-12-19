@@ -1,5 +1,10 @@
 # Crop index insurance with PostGIS
 
+<!-- working-repo -->
+> This is the working repository. The published version is rendered at <https://osgeo.id/postgis-crop-insurance/en/>
+> from the source at <https://github.com/osgeoid/postgis-crop-insurance>, where issues and pull requests go.
+<!-- /working-repo -->
+
 A tutorial by [OSGeo Indonesia](https://osgeo.id/) that builds one applied case from start to finish in
 PostgreSQL and PostGIS, driven from Python: **crop index insurance for rice in Java**. It loads daily satellite
 rainfall and nearly a million paddy-field polygons into a spatial database, turns them into a drought index for 99

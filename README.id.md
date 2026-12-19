@@ -1,5 +1,10 @@
 # Asuransi pertanian berbasis indeks dengan PostGIS
 
+<!-- working-repo -->
+> Ini adalah repositori kerja. Versi terbitnya dirender di <https://osgeo.id/postgis-crop-insurance/id/> dari sumber
+> di <https://github.com/osgeoid/postgis-crop-insurance>, tempat issue dan pull request diajukan.
+<!-- /working-repo -->
+
 Tutorial dari [OSGeo Indonesia](https://osgeo.id/) yang membangun satu kasus terapan dari awal sampai akhir di
 PostgreSQL dan PostGIS, dijalankan dari Python: **asuransi berbasis indeks untuk padi di Jawa**. Tutorial ini memuat
 curah hujan harian dari satelit dan hampir satu juta poligon sawah ke dalam basis data spasial, mengolahnya menjadi
